@@ -24,8 +24,9 @@ import {
 } from "./backend";
 import { QrBlock } from "./QrBlock";
 
-// Placeholder: filled in once the App Store app ID exists.
+// Placeholder: filled in once the App Store app ID exists. The app link row stays hidden until then.
 const APP_STORE_URL = "https://apps.apple.com/app/idPLACEHOLDER";
+const APP_STORE_LISTED = !APP_STORE_URL.includes("PLACEHOLDER");
 
 const ABOUT_TEXT =
   "Your phone and this device must be on the same local network. Scan the code with the HotBar app. " +
@@ -205,7 +206,7 @@ function Content() {
     }
   };
 
-  const appLinkRow = (
+  const appLinkRow = APP_STORE_LISTED && (
     <PanelSectionRow>
       <ButtonItem layout="below" description="For iPhone and iPad, on the App Store" onClick={showAppLink}>
         Get the HotBar app
