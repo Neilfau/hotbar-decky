@@ -1,4 +1,4 @@
-// Quick access panel for the HotBar Decky plugin: pairing QR code and the list of paired devices.
+// Quick access panel for the HotBar Decky plugin: pairing QR code, the list of paired devices and a link to the iPhone app.
 import {
   ButtonItem,
   ConfirmModal,
@@ -12,6 +12,7 @@ import {
 import { addEventListener, definePlugin, removeEventListener } from "@decky/api";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FaKeyboard } from "react-icons/fa";
+import { QRCodeSVG } from "qrcode.react";
 import {
   cancelPairing,
   Device,
@@ -23,6 +24,9 @@ import {
 } from "./backend";
 import { QrBlock } from "./QrBlock";
 
+// Placeholder: filled in once the App Store app ID exists.
+const APP_STORE_URL = "https://apps.apple.com/app/idPLACEHOLDER";
+
 const ABOUT_TEXT =
   "Your phone and this device must be on the same local network. Scan the code with the HotBar app. " +
   "Removing a device here stops it from sending input at once.";
@@ -33,6 +37,20 @@ function statusText(state: PanelState): string {
   const connected = state.devices.filter((d) => d.connected).length;
   const base = total === 0 ? "No devices paired" : total === 1 ? "1 device paired" : `${total} devices paired`;
   return connected > 0 ? `${base}, ${connected} connected` : base;
+}
+
+function AppLinkBody() {
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
+      <div style={{ background: "#fff", borderRadius: 8, lineHeight: 0, flexShrink: 0 }}>
+        <QRCodeSVG value={APP_STORE_URL} size={180} level="M" marginSize={4} bgColor="#ffffff" fgColor="#000000" />
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        <div>HotBar for iPhone and iPad turns your phone into a keyboard and hot bar for this Deck.</div>
+        <div>Scan this code with your phone's camera to open it on the App Store. Then come back here and pair.</div>
+      </div>
+    </div>
+  );
 }
 
 function StatusRow({ state }: { state: PanelState }) {
@@ -168,6 +186,11 @@ function Content() {
   const showAbout = () =>
     showModal(<ConfirmModal strTitle="About pairing" strDescription={ABOUT_TEXT} strOKButtonText="OK" bAlertDialog />);
 
+  const showAppLink = () =>
+    showModal(
+      <ConfirmModal strTitle="Get the HotBar app" strDescription={<AppLinkBody />} strOKButtonText="OK" bAlertDialog />,
+    );
+
   const devices = state?.devices ?? [];
   const qrActive = !!state?.pairing && !expired;
 
@@ -182,8 +205,17 @@ function Content() {
     }
   };
 
+  const appLinkRow = (
+    <PanelSectionRow>
+      <ButtonItem layout="below" description="For iPhone and iPad, on the App Store" onClick={showAppLink}>
+        Get the HotBar app
+      </ButtonItem>
+    </PanelSectionRow>
+  );
+
   return (
     <PanelSection>
+      {devices.length === 0 && appLinkRow}
       <PanelSectionRow>
         <ButtonItem layout="below" onClick={showAbout}>
           About pairing
@@ -218,6 +250,7 @@ function Content() {
           </ButtonItem>
         </PanelSectionRow>
       )}
+      {devices.length > 0 && appLinkRow}
     </PanelSection>
   );
 }
