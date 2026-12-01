@@ -27,6 +27,8 @@ It is based on the official
 You need [Decky Loader](https://github.com/SteamDeckHomebrew/decky-loader)
 on the Steam Deck.
 
+The plugin pairs with the HotBar app for iPhone and iPad on the App Store (link to come).
+
 ### From the plugin store
 
 When HotBar is listed, open the Quick Access menu, go to the Decky tab, open
